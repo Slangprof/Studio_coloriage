@@ -69,3 +69,8 @@ Estimations prudentes, faites sans `document.js` : le vrai validateur peut donne
 - **Nouveau** : case « Fusionner les zones trop petites pour une lettre » (cochée par défaut). Après la segmentation, chaque zone où aucune lettre ne tient est fusionnée avec sa voisine de couleur la plus proche (jusqu'à 4 tours). Fonction `mergeSections` dans `engine.js`.
 - Exemple : Tour Eiffel (illustration de GPT) → 798 zones dont 328 sans place pour une lettre → 470 zones, toutes avec une lettre, aucune autre erreur de validation. Les formes sont toutes fermées (vérifié par remplissage).
 - Tests : 26 passent.
+
+---
+## Mise à jour : lisibilité de la charte de couleurs (3 décembre)
+- Le texte dans les rectangles de la charte est foncé sur les couleurs claires et blanc sur les couleurs foncées (avant : blanc avec contour noir, illisible sur les teintes pâles). `document.js`.
+- Réglage du contraste de l'image de départ : dans le prétraitement, **Contraste +15** et **Saturation +10** donnent un ciel moins « heure dorée » et une eau plus profonde sur la Tour Eiffel; +30 / +25 est trop fort.

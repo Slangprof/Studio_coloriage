@@ -127,6 +127,7 @@ export function check(model,s,measure){
   return {palette,l,errors,warnings,labels,byKey};
 }
 
+const luma=hex=>{const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);return .2126*v[0]+.7152*v[1]+.0722*v[2];};
 export function documentSVG(model,s,report,mode,{interactive=false,selected=[],mono=false,bands}={}){
   const {l,palette,labels,byKey}=report;
   if(!(l.scale>0)) return '';
@@ -154,7 +155,7 @@ export function documentSVG(model,s,report,mode,{interactive=false,selected=[],m
     const x=(l.w-n*s.swatchWidth-(n-1)*s.gap)/2+col*(s.swatchWidth+s.gap);
     const label=row.number?row.number+'-'+(row.code||'?'):row.code||'?';
     const font=Math.min(s.swatchFont*25.4/72,s.swatchHeight*.75,(s.swatchWidth-1)/Math.max(1,label.length)*1.25);
-    return '<g><rect x="'+x+'" y="'+y+'" width="'+s.swatchWidth+'" height="'+s.swatchHeight+'" rx="'+s.radius+'" fill="'+tone(row.hex)+'"/><text x="'+(x+s.swatchWidth/2)+'" y="'+(y+s.swatchHeight/2)+'" fill="white" paint-order="stroke" stroke="black" font-size="'+font+'" stroke-width="'+s.swatchStroke*25.4/72+'">'+esc(label)+'</text></g>';
+    return '<g><rect x="'+x+'" y="'+y+'" width="'+s.swatchWidth+'" height="'+s.swatchHeight+'" rx="'+s.radius+'" fill="'+tone(row.hex)+'"/><text x="'+(x+s.swatchWidth/2)+'" y="'+(y+s.swatchHeight/2)+'" fill="'+(luma(tone(row.hex))>.6?'#1f1f1f':'#ffffff')+'" font-weight="400" font-size="'+font+'">'+esc(label)+'</text></g>';
   }).join('');
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+s.pageWidth+'in" height="'+s.pageHeight+'in" viewBox="0 0 '+l.w+' '+l.h+'" role="img" aria-label="'+(isPrint?'Version imprimable':'Simulation coloriée')+'" font-family="Helvetica, Arial, sans-serif" font-weight="300" text-anchor="middle" dominant-baseline="central"><rect width="100%" height="100%" fill="white"/><g transform="translate('+l.x+' '+l.y+') scale('+l.scale+')" fill-rule="evenodd">'+paths+'<g pointer-events="none">'+bandOverlay+outlines+highlights+'<g fill="'+tone(s.textColor)+'" opacity="'+s.textOpacity+'">'+text+'</g></g></g>'+swatches+'</svg>';
 }
