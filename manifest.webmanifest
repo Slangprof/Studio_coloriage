@@ -1,6 +1,6 @@
 {
- "name": "Studio de coloriages mystères",
- "short_name": "Coloriages",
+ "name": "Atelier de Coloriage",
+ "short_name": "Atelier de Coloriage",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
