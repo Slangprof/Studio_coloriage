@@ -1,8 +1,12 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atelier de Coloriage</title><link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atelier de Coloriage"><link rel="stylesheet" href="./style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atelier de Coloriage</title><link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atelier de Coloriage"><link rel="stylesheet" href="./style.css"><style>
+.header-actions .help-link{font:inherit;font-weight:650;color:#432879;background:#f6f0ff;border:1px solid #d7c5f1;border-radius:7px;padding:6px 9px;text-decoration:none}
+.header-actions .help-link:hover{background:#eee3ff}
+.header-actions .help-link:focus-visible{outline:2px solid #624786;outline-offset:2px}
+</style></head>
 <body>
-<header><img class="mark" src="./icons/icon-192.png" width="42" height="42" alt=""><div><h1>Atelier de Coloriage</h1><small>Atelier de segmentation chromatique</small></div><div class="header-actions"><select id="projects" aria-label="Projets enregistrés"><option value="">Projets locaux</option></select><button id="new">Nouveau</button><button id="toggle">Réglages</button></div></header>
+<header><img class="mark" src="./icons/icon-192.png" width="42" height="42" alt=""><div><h1>Atelier de Coloriage</h1><small>Atelier de segmentation chromatique</small></div><div class="header-actions"><select id="projects" aria-label="Projets enregistrés"><option value="">Projets locaux</option></select><button id="new">Nouveau</button><button id="toggle">Réglages</button><a class="help-link" href="./aide.html" target="_blank" rel="noopener">Aide</a></div></header>
 <main>
 <aside id="settings">
 <details open><summary>Illustration</summary><div class="controls">
