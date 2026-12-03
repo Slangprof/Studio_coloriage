@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {processImage} from './js/engine.js';
+const W=1500,H=2000,[colors,minArea,sigma]=process.argv.slice(2).map(Number);
+const data=new Uint8ClampedArray(fs.readFileSync('out/eiffel.rgba'));
+const t=Date.now();
+const m=processImage(data,W,H,{colors,minArea,smoothing:.24,fieldSigma:sigma,straighten:1,regularize:0,thinLines:0});
+console.log('sections',m.sections.length,'ms',Date.now()-t);
+const col=m.sections.map(s=>m.palette[s.color].hex);
+fs.writeFileSync('out/e_print.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><path d="${m.outline}" fill="none" stroke="#222" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
+fs.writeFileSync('out/e_color.svg',`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${m.sections.map((s,i)=>`<path fill="${col[i]}" stroke="${col[i]}" stroke-width=".4" d="${s.path}"/>`).join('')}</svg>`);
+const small=m.sections.filter(s=>s.area<60).length;console.log('<60px²',small,'palette',m.palette.length);

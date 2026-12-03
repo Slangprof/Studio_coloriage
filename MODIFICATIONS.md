@@ -62,3 +62,10 @@ Estimations prudentes, faites sans `document.js` : le vrai validateur peut donne
 - **`js/straighten.js` (nouveau)** : un tronçon de frontière qui s'écarte de moins d'environ 1 px de la ligne droite entre ses deux bouts (et long d'au moins ~1/70 de l'image) est ramené exactement sur cette droite. Les courbes réelles ne sont pas touchées. Option `straighten` d'`engine.js`, activée par `app.js` (valeur proportionnelle à la résolution). Aire toujours complète, résultat reproductible, adjacences symétriques. Comparatif : `Comparatifs/cmp_straight.png` (gauche : avant, droite : après; les barreaux du portail).
 - **`index.html`** : valeurs de départ 13 couleurs / fusion 40 px² / 2 000 px; case **Brouillon** (export SVG imprimable même si des zones n'ont pas de lettre, pour retouche dans CorelDraw).
 - Tests : 24 passent (les 14 d'origine + 10 nouveaux).
+
+---
+## Mise à jour : fusion des zones sans lettre + correction (3 décembre)
+- **Correction importante** : le redressement des droites déplaçait parfois des points du bord de la page, ce qui faisait échouer la validation (« La somme des aires vectorielles diffère… ») et bloquait l'export. Les points du bord ne bougent plus. Test ajouté.
+- **Nouveau** : case « Fusionner les zones trop petites pour une lettre » (cochée par défaut). Après la segmentation, chaque zone où aucune lettre ne tient est fusionnée avec sa voisine de couleur la plus proche (jusqu'à 4 tours). Fonction `mergeSections` dans `engine.js`.
+- Exemple : Tour Eiffel (illustration de GPT) → 798 zones dont 328 sans place pour une lettre → 470 zones, toutes avec une lettre, aucune autre erreur de validation. Les formes sont toutes fermées (vérifié par remplissage).
+- Tests : 26 passent.

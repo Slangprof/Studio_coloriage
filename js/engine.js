@@ -271,7 +271,7 @@ export function vectorize(grid,sections,width,height,smoothing=0,straighten=0) {
   }
   for(const [point,links] of incident) if(links.length!==2) for(const edge of links) if(!edge.visited) trace(point,edge);
   for(const edge of edges.values()) if(!edge.visited) trace(edge.a,edge);
-  if(straighten>0) straightenChains(chains,straighten,Math.max(12,Math.max(width,height)/70));
+  if(straighten>0) straightenChains(chains,straighten,Math.max(12,Math.max(width,height)/70),width,height);
   const fitted=fitSharedChains(chains,cut*2,width,height);
 
   function joinedSegments(segments){
@@ -417,7 +417,7 @@ export function processImage(data,width,height,options,progress=()=>{}){
   });
   const outline=vectorize(final.grid,final.sections,width,height,options.smoothing,Number(options.straighten)||0);
   progress(100,'Segmentation terminée');
-  return {width,height,sections:final.sections,palette,outline,grid:pack(final.grid),smoothing:options.smoothing,transitionPixels,regularizedPixels,thinPixels,thinKept,fieldPixels};
+  return {width,height,sections:final.sections,palette,outline,grid:pack(final.grid),smoothing:options.smoothing,straighten:Number(options.straighten)||0,transitionPixels,regularizedPixels,thinPixels,thinKept,fieldPixels};
 }
 
 function pack(grid) {
@@ -483,8 +483,43 @@ export function reviseGeometry(model,change) {
     });
     grid.set(result.grid);
   }
-  const outline=vectorize(grid,sections,width,height,smoothing);
+  const outline=vectorize(grid,sections,width,height,smoothing,model.straighten||0);
   return {...model,sections,outline,smoothing,grid:pack(grid)};
+}
+
+// Fusionne en une seule passe les sections de `ids` (celles où aucune lettre ne tient)
+// avec leur voisine de couleur d'origine la plus proche. Plus petites d'abord ; déterministe.
+export function mergeSections(model,ids) {
+  const grid=unpack(model), {width,height}=model, sections=model.sections;
+  const drop=new Set(ids), roots=sections.map(s=>s.id);
+  const rgb=sections.map(s=>[1,3,5].map(i=>parseInt(s.original.slice(i,i+2),16)));
+  const root=id=>{while(roots[id]!==id) id=roots[id];return id;};
+  const order=[...drop].sort((a,b)=>sections[a].area-sections[b].area||a-b);
+  let merged=0;
+  for(const id of order){
+    if(root(id)!==id) continue;
+    const near=[...new Set(sections[id].adjacent.map(root))].filter(n=>n!==id);
+    if(!near.length) continue;
+    const keep=near.filter(n=>!drop.has(n)), pool=keep.length?keep:near;
+    const dist=n=>rgb[id].reduce((t,v,c)=>t+(v-rgb[n][c])**2,0);
+    pool.sort((a,b)=>dist(a)-dist(b)||sections[b].area-sections[a].area||a-b);
+    roots[id]=pool[0];merged++;
+  }
+  if(!merged) return model;
+  const classes=grid.slice();
+  for(let i=0;i<classes.length;i++) classes[i]=root(grid[i]);
+  const result=components(classes,width,height);
+  const sums=result.sections.map(()=>[0,0,0]);
+  for(let i=0;i<classes.length;i++){
+    const sum=sums[result.grid[i]],c=rgb[grid[i]];
+    for(let k=0;k<3;k++) sum[k]+=c[k];
+  }
+  const merged_sections=result.sections.map((region,i)=>{
+    const source=sections[region.color];
+    return {...region,color:source.color,attributed:source.attributed,original:hex(sums[i].map(v=>v/region.area))};
+  });
+  const outline=vectorize(result.grid,merged_sections,width,height,model.smoothing,model.straighten||0);
+  return {...model,sections:merged_sections,outline,grid:pack(result.grid)};
 }
 
 // A diagnostic only. A deliberate highlight can resemble a blended edge.

@@ -23,6 +23,7 @@
 <div class="pair"><label>Couleurs<input type="number" id="colors" min="1" max="256" value="13" list="counts"></label><label>Fusion sous (px²)<input type="number" id="minArea" min="1" max="100000" value="40"></label></div>
 <datalist id="counts"><option value="10"><option value="15"><option value="20"><option value="26"><option value="30"><option value="40"><option value="50"></datalist>
 <label>Échantillonnage, côté long (px)<input type="number" id="resolution" min="100" max="2400" value="2000" step="100"></label>
+<label class="check"><input id="autoMerge" type="checkbox" checked> Fusionner les zones trop petites pour une lettre</label>
 <label class="check"><input id="cleanTransitions" type="checkbox"> Nettoyer les transitions de couleur (essai)</label>
 <label class="check"><input id="svgFlat" type="checkbox"> Utiliser les aplats détectés dans un SVG compatible</label>
 <label>Lissage partagé<input type="range" id="smoothing" min="0" max="0.24" step="0.01" value="0.24"></label>
