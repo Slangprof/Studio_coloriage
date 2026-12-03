@@ -152,7 +152,7 @@ export function documentSVG(model,s,report,mode,{interactive=false,selected=[],m
   const swatches=palette.map((row,i)=>{
     const col=i%l.columns,y=l.legendY+Math.floor(i/l.columns)*(s.swatchHeight+s.gap);
     const n=Math.min(l.columns,palette.length-i+col);
-    const x=(l.w-n*s.swatchWidth-(n-1)*s.gap)/2+col*(s.swatchWidth+s.gap);
+    const x=l.x+col*(s.swatchWidth+s.gap);
     const label=row.number?row.number+'-'+(row.code||'?'):row.code||'?';
     const font=Math.min(s.swatchFont*25.4/72,s.swatchHeight*.75,(s.swatchWidth-1)/Math.max(1,label.length)*1.25);
     return '<g><rect x="'+x+'" y="'+y+'" width="'+s.swatchWidth+'" height="'+s.swatchHeight+'" rx="'+s.radius+'" fill="'+tone(row.hex)+'"/><text x="'+(x+s.swatchWidth/2)+'" y="'+(y+s.swatchHeight/2)+'" fill="'+(luma(tone(row.hex))>.6?'#1f1f1f':'#ffffff')+'" font-weight="400" font-size="'+font+'">'+esc(label)+'</text></g>';

@@ -84,3 +84,9 @@ Niveaux conservés : **Débutant**, **Intermédiaire**, **Avancé** (+ Personnal
 | Intermédiaire | 9 | 250 px² | moyen | 293 |
 | Avancé | 13 | 40 px² | normal | 538 |
 Tous à 2 000 px. Comparatif : `Comparatifs/eiffel_trois_niveaux.png`.
+
+---
+## Mise à jour : lisibilité, charte à gauche, icône (3 décembre)
+- Valeurs de départ plus lisibles : lignes `#7a7a7a` à 0,13 mm (avant `#bcbcbc`, 0,09), lettres `#555555` (avant `#aaaaaa`). Les projets déjà enregistrés gardent leurs anciennes valeurs.
+- La charte de couleurs est alignée à gauche, sur le bord gauche du dessin.
+- Icône (crayon) : `icons/`, `manifest.webmanifest` et balises dans `index.html`. Sur iPad/iPhone : Safari, bouton Partager, « Sur l'écran d'accueil ».
