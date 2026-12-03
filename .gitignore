@@ -1,0 +1,6 @@
+out/
+*.zip
+livraison/
+livraison2/
+node_modules/
+r.cjs
