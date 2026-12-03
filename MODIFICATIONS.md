@@ -74,3 +74,13 @@ Estimations prudentes, faites sans `document.js` : le vrai validateur peut donne
 ## Mise à jour : lisibilité de la charte de couleurs (3 décembre)
 - Le texte dans les rectangles de la charte est foncé sur les couleurs claires et blanc sur les couleurs foncées (avant : blanc avec contour noir, illisible sur les teintes pâles). `document.js`.
 - Réglage du contraste de l'image de départ : dans le prétraitement, **Contraste +15** et **Saturation +10** donnent un ciel moins « heure dorée » et une eau plus profonde sur la Tour Eiffel; +30 / +25 est trop fort.
+
+---
+## Mise à jour : trois niveaux (3 décembre)
+Niveaux conservés : **Débutant**, **Intermédiaire**, **Avancé** (+ Personnalisé). « Adulte avancé » devient « Avancé »; l'ancien « Avancé » et « Expert » sont retirés.
+| Niveau | Couleurs | Fusion sous | Lissage | Tour Eiffel (zones, toutes avec lettre) |
+|---|---:|---:|---:|---:|
+| Débutant | 6 | 800 px² | fort | 144 |
+| Intermédiaire | 9 | 250 px² | moyen | 293 |
+| Avancé | 13 | 40 px² | normal | 538 |
+Tous à 2 000 px. Comparatif : `Comparatifs/eiffel_trois_niveaux.png`.

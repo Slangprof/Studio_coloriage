@@ -135,7 +135,7 @@ function svgFlatColors(data,options){
 // Lissage des frontières avant le tracé (voir MODIFICATIONS.md).
 // La force du lissage est proportionnelle à la résolution : 2,5 à 2 000 px, 1,25 à 1 000 px.
 // Mettre fieldSigma à 0 pour retrouver exactement l'ancien comportement.
-const cleaning=resolution=>({fieldSigma:Math.max(.8,2.5*Number(resolution)/2000),straighten:Math.max(.5,Number(resolution)/2000),regularize:0,thinLines:0});
+const cleaning=resolution=>({fieldSigma:Math.max(.8,2.5*({'Débutant':1.4,'Intermédiaire':1.2}[$('preset').value]||1)*Number(resolution)/2000),straighten:Math.max(.5,Number(resolution)/2000),regularize:0,thinLines:0});
 function start(preview=false){
   const s=settings();
   if(!preview) Object.assign(s,cleaning(s.resolution));
@@ -574,7 +574,7 @@ action('new',async()=>{
   if(db) await renderProjects();
   refresh();status('Nouveau projet. Importez une illustration.');
 });
-const presets={'Débutant':[10,35,800],'Intermédiaire':[15,20,900],'Avancé':[20,6,1000],'Adulte avancé':[13,40,2000],'Expert':[50,1,1400]};
+const presets={'Débutant':[6,800,2000],'Intermédiaire':[9,250,2000],'Avancé':[13,40,2000]};
 for(const key of fields) action(key,()=>{
   if(key==='preset'&&presets[$('preset').value]){
     const [colors,minArea,resolution]=presets[$('preset').value];
