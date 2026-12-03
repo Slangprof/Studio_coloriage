@@ -4,9 +4,11 @@
 .header-actions .help-link{font:inherit;font-weight:650;color:#432879;background:#f6f0ff;border:1px solid #d7c5f1;border-radius:7px;padding:6px 9px;text-decoration:none}
 .header-actions .help-link:hover{background:#eee3ff}
 .header-actions .help-link:focus-visible{outline:2px solid #624786;outline-offset:2px}
+.atelier-mark{display:block;flex:none;width:60px;height:60px}
+.atelier-credit{padding:12px 22px;text-align:right;color:#615969;font-size:.85rem;border-top:1px solid #e6e0ed}
 </style></head>
 <body>
-<header><img class="mark" src="./icons/icon-192.png" width="42" height="42" alt=""><div><h1>Atelier de Coloriage</h1><small>Atelier de segmentation chromatique</small></div><div class="header-actions"><select id="projects" aria-label="Projets enregistrés"><option value="">Projets locaux</option></select><button id="new">Nouveau</button><button id="toggle">Réglages</button><a class="help-link" href="./aide.html" target="_blank" rel="noopener">Aide</a></div></header>
+<header><img class="atelier-mark" src="./icons/atelier-sans-contour.webp" width="60" height="60" alt=""><div><h1>Atelier de Coloriage</h1><small>Atelier de segmentation chromatique</small></div><div class="header-actions"><select id="projects" aria-label="Projets enregistrés"><option value="">Projets locaux</option></select><button id="new">Nouveau</button><button id="toggle">Réglages</button><a class="help-link" href="./aide.html" target="_blank" rel="noopener">Aide</a></div></header>
 <main>
 <aside id="settings">
 <details open><summary>Illustration</summary><div class="controls">
@@ -75,6 +77,7 @@
 <section class="statistics"><div class="section-title"><h2>Couleurs utilisées</h2><button id="statsCSV">Exporter les statistiques CSV</button></div><div id="stats"></div></section>
 </section>
 </main>
+<footer class="atelier-credit">Steeve Langevin</footer>
 <script type="module" src="./js/app.js"></script>
 </body>
 </html>
