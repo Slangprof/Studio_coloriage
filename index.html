@@ -54,6 +54,7 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
 }
 #modes > button[aria-pressed=true] { border-bottom-color: #111; }
 #status { margin-top: 0; }
+.preparation-controls { margin-bottom: 10px; }
 .ink-palette { display: flex; flex-wrap: wrap; gap: 6px; }
 .ink-palette span {
   display: grid; place-items: center; border-radius: 50%; min-width: 28px;
@@ -112,6 +113,9 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
 <main>
 
 <section class="workspace">
+<div class="preparation-controls">
+  <button type="button" class="primary" id="prepareAutomatic" disabled>Préparer automatiquement</button>
+</div>
 <div id="status" role="status">Importez une illustration JPEG, PNG, WebP ou SVG pour commencer.</div>
 <div id="canvas" tabindex="0" aria-label="Zone de travail"></div>
 <div class="toolbar">

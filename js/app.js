@@ -46,7 +46,6 @@ function loadImage(src){
   });
 }
 function clearPreview(){
-  if(preparedURL) URL.revokeObjectURL(preparedURL);
   preparedURL=null;
 }
 function setFields(values){
@@ -99,6 +98,7 @@ function stop(){
   worker?.terminate();
   worker=null;
   $('run').disabled=false;
+  $('prepareAutomatic').disabled=!bitmap;
   $('prepare').disabled=false;
   $('cancel').disabled=true;
   $('progress').hidden=true;
@@ -136,30 +136,28 @@ function svgFlatColors(data,options){
 // La force du lissage est proportionnelle à la résolution : 2,5 à 2 000 px, 1,25 à 1 000 px.
 // Mettre fieldSigma à 0 pour retrouver exactement l'ancien comportement.
 const cleaning=resolution=>({fieldSigma:Math.max(.8,2.5*({'Débutant':1.4,'Intermédiaire':1.2}[$('preset').value]||1)*Number(resolution)/2000),straighten:Math.max(.5,Number(resolution)/2000),regularize:0,thinLines:0});
-function start(preview=false){
+function start(preview=false,automatic=false){
   const s=settings();
+  if(automatic) s.resolution=Math.min(s.resolution,1200);
   if(!preview) Object.assign(s,cleaning(s.resolution));
   const image=raster(s);
+  const sample=automatic?raster({...s,resolution:Math.min(s.resolution,360)}):null;
   const palette=s.paletteMode==='pencils'?current().items:null;
-  if(!preview) s.sourceColors=svgFlatColors(project.original??'',s);
+  if(!preview&&!automatic) s.sourceColors=svgFlatColors(project.original??'',s);
   if(!preview&&palette&&!palette.some(item=>item.enabled)) throw Error('Ajoutez et activez au moins un crayon dans le nuancier.');
   stop();
   worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
-  $('run').disabled=$('prepare').disabled=$('smoothNow').disabled=$('rawContours').disabled=true;
+  $('run').disabled=$('prepareAutomatic').disabled=$('prepare').disabled=$('smoothNow').disabled=$('rawContours').disabled=true;
   $('cancel').disabled=false;
   $('progress').hidden=false;
   $('progress').value=0;
-  status(preview?'Prétraitement en cours…':'Segmentation en cours…');
+  status(automatic?'Préparation automatique en cours…':preview?'Prétraitement en cours…':'Segmentation en cours…');
   worker.onerror=e=>{stop();status(e.message||'Impossible de démarrer le moteur. Ouvrez le studio depuis un serveur HTTP local.');};
   worker.onmessage=({data})=>{
     if(data.progress!==undefined){$('progress').value=data.progress;status(data.message+' · '+data.progress+' %');}
     if(data.error){stop();status(data.error);}
     if(data.preview){
-      const canvas=document.createElement('canvas');
-      canvas.width=data.width;canvas.height=data.height;
-      canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data.preview),data.width,data.height),0,0);
-      clearPreview();
-      preparedURL=canvas.toDataURL('image/png');
+      preparedURL=previewImage(data.preview,data.width,data.height);
       stop();view='prepared';refresh(false);status('Aperçu du prétraitement.');
     }
     if(data.result){
@@ -180,14 +178,28 @@ function start(preview=false){
       data.result=merged;
       project.model=data.result;
       project.segmentation=s;
+      if(data.prepared){
+        preparedURL=previewImage(data.prepared,data.width,data.height);
+        project.automaticPreview=preparedURL;
+      }else{
+        delete project.automaticPreview;
+      }
       selected=[];history=[];future=[];
-      view='color';
+      view=automatic?'print':'color';
       refresh();scheduleSave();
-      status(project.model.sections.length.toLocaleString('fr-CA')+' sections · '+report.palette.length+' couleurs · grille '+data.result.width+' × '+data.result.height+' px'+(mergedCount?' · '+mergedCount.toLocaleString('fr-CA')+' zones sans place pour une lettre fusionnées':'')+(s.cleanTransitions?' · '+data.result.transitionPixels.toLocaleString('fr-CA')+' pixels de transition réattribués.':'.'));
+      status((automatic?'Préparation automatique · ':'')+project.model.sections.length.toLocaleString('fr-CA')+' sections · '+report.palette.length+' couleurs · grille '+data.result.width+' × '+data.result.height+' px'+(mergedCount?' · '+mergedCount.toLocaleString('fr-CA')+' zones sans place pour une lettre fusionnées':'')+(s.cleanTransitions?' · '+data.result.transitionPixels.toLocaleString('fr-CA')+' pixels de transition réattribués.':'.'));
     }
   };
   const buffer=image.data.buffer;
-  worker.postMessage({buffer,width:image.width,height:image.height,options:s,preview},[buffer]);
+  const sampleData=sample&&{buffer:sample.data.buffer,width:sample.width,height:sample.height};
+  const transfer=sampleData?[buffer,sampleData.buffer]:[buffer];
+  worker.postMessage({buffer,width:image.width,height:image.height,options:s,preview,automatic,sample:sampleData},transfer);
+}
+function previewImage(buffer,width,height){
+  const canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buffer),width,height),0,0);
+  return canvas.toDataURL('image/png');
 }
 function compareSource(src,mode){
   const ns='http://www.w3.org/2000/svg';
@@ -308,6 +320,7 @@ function renderStats(){
 }
 function refresh(recheck=true){
   if(recheck) report=project.model?check(project.model,settings(),measure):null;
+  $('prepareAutomatic').disabled=!bitmap||Boolean(worker);
   renderView();renderInspection();renderStats();
   const colors=$('projectColors');
   colors.replaceChildren(...(report?.palette ?? []).map(({code,hex})=>{
@@ -378,6 +391,10 @@ async function openProject(data,{copy=false}={}){
   }
   stop();clearPreview();
   project={id:copy?makeId():data.id,original:data.original,model:data.model??null,segmentation:data.segmentation};
+  if(typeof data.automaticPreview==='string'&&data.automaticPreview.length<12_000_000&&
+    /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data.automaticPreview)){
+    preparedURL=project.automaticPreview=data.automaticPreview;
+  }
   bitmap=image;selected=[];moving=false;cutting=null;history=[];future=[];
   setFields(data.settings);
   view=project.model?'color':'original';
@@ -415,6 +432,7 @@ for(const event of ['dragover','dragleave','drop']) action('drop',e=>{
   $('drop').classList.toggle('drag',event==='dragover');
   if(event==='drop') return importImage(e.dataTransfer.files[0]);
 },event);
+action('prepareAutomatic',()=>start(false,true));
 action('run',()=>start());
 action('prepare',()=>start(true));
 action('cancel',()=>{stop();status('Traitement interrompu.');});
@@ -473,7 +491,7 @@ function geometryEdit(change){
   if(worker) throw Error('Un traitement est déjà en cours.');
   const snapshot=project.model;
   worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
-  $('run').disabled=$('prepare').disabled=$('smoothNow').disabled=$('rawContours').disabled=true;
+  $('run').disabled=$('prepareAutomatic').disabled=$('prepare').disabled=$('smoothNow').disabled=$('rawContours').disabled=true;
   $('cancel').disabled=false;
   status('Reconstruction des frontières partagées…');
   worker.onmessage=({data})=>{
