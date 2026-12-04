@@ -219,11 +219,12 @@ function visibleBands(){
 function renderView(){
   const root=$('canvas');
   const sheet=document.createElement('div');
-  sheet.className='sheet';
+  // À 100 %, une vue seule tient en entier dans la zone d'aperçu.
+  sheet.className=Number($('zoom').value)===100&&view!=='compare'?'sheet fit':'sheet';
   sheet.style.width=$('zoom').value+'%';
   if(Number($('zoom').value)===100) sheet.style.maxWidth=view==='compare'?'1500px':'960px';
   const previews=view==='compare'?['original',...(preparedURL?['prepared']:[]),'color','print']:[view];
-  const names={original:'Original',prepared:'Prétraité',color:'Simulation',print:'Imprimable'};
+  const names={original:'Photo',prepared:'Prétraité',color:'Modèle',print:'Dessin'};
   for(const mode of previews){
     const figure=document.createElement('figure');
     if(view==='compare'){
@@ -262,7 +263,7 @@ function selectSection(id,add=false){
 function renderInspection(){
   const region=project.model?.sections.find(r=>r.id===selected.at(-1));
   $('edit').hidden=!region;
-  $('selection').textContent='Sélectionnez une section dans la simulation ou la version imprimable.';
+  $('selection').textContent='Sélectionnez une section dans le modèle ou le dessin.';
   if(region){
     const row=report.byKey.get(region.attributed);
     const delta=row?Math.sqrt(distance(lab(rgb(region.original)),lab(rgb(row.hex)))):0;
