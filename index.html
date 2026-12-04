@@ -1,22 +1,148 @@
 <!doctype html>
 <html lang="fr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atelier de Coloriage</title><link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Atelier de Coloriage"><link rel="stylesheet" href="./style.css"><style>
-.header-actions .help-link{font:inherit;font-weight:650;color:#432879;background:#f6f0ff;border:1px solid #d7c5f1;border-radius:7px;padding:6px 9px;text-decoration:none}
-.header-actions .help-link:hover{background:#eee3ff}
-.header-actions .help-link:focus-visible{outline:2px solid #624786;outline-offset:2px}
-.atelier-mark{display:block;flex:none;width:60px;height:60px}
-.atelier-credit{padding:12px 22px;text-align:right;color:#615969;font-size:.85rem;border-top:1px solid #e6e0ed}
+:root {
+  color: #171717;
+  background: #fff;
+  --purple: #171717;
+  --border: #dedede;
+  --muted: #555;
+}
+header, main, .atelier-credit { max-width: 1480px; margin-inline: auto; }
+header { border: 0; padding: 24px clamp(18px, 4vw, 60px); gap: 14px; }
+.atelier-mark { display: block; flex: none; width: 54px; height: 54px; }
+h1 { font-size: clamp(19px, 2.5vw, 34px); font-weight: 650; }
+main { gap: clamp(18px, 3vw, 42px); padding: 28px clamp(18px, 4vw, 60px) 40px; }
+.workspace { padding: 0; }
+aside { width: clamp(230px, 26%, 320px); min-height: 0; background: #fff; border: 0; padding: 0; }
+aside h2 { font-size: 20px; margin-bottom: 12px; }
+aside details { border: 0; border-radius: 0; border-top: 1px solid var(--border); margin: 0; }
+aside summary { list-style: none; padding: 12px 0; }
+summary::-webkit-details-marker { display: none; }
+aside summary::after { content: "⌄"; margin-left: auto; }
+aside details[open] > summary::after { content: "⌃"; }
+aside summary, summary.top-button { display: flex; align-items: center; gap: 8px; }
+aside .controls { padding-inline: 0; }
+summary, label, figcaption, .empty, .empty b { color: #222; }
+button, input, select { border-color: #d6d6d6; }
+button:hover:not(:disabled), #drop.drag { background: #eee; }
+.primary:hover:not(:disabled) { background: #333; }
+.extra-actions button[aria-pressed=true]:hover { background: #333; }
+#drop, .file { background: #fafafa; border-color: #aaa; }
+.header-actions .top-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #000; color: #fff; border: 1px solid #000; border-radius: 7px;
+  min-height: 34px; padding: 5px 12px; font: inherit; font-size: 13px;
+  text-decoration: none; cursor: pointer;
+}
+.header-actions .top-button:hover { background: #333; }
+.project-menu, .extra-views { position: relative; margin: 0; border: 0; }
+.project-actions, .extra-actions {
+  position: absolute; z-index: 2; top: calc(100% + 5px);
+  display: grid; gap: 4px; width: max-content; max-width: min(280px, 78vw);
+  background: #fff; border: 1px solid #222; border-radius: 9px; padding: 7px;
+  box-shadow: 0 6px 18px #0002;
+}
+.project-actions button, .extra-actions button { text-align: left; }
+#canvas { background: #fff; border: 1px solid #111; border-radius: 14px; height: auto; max-height: 75vh; min-height: 280px; padding: 0; }
+.sheet img, .sheet svg { border-radius: 12px; box-shadow: none; }
+.sheet figure:has(.empty) { display: grid; place-items: center; min-height: 280px; }
+.toolbar { margin: 12px 0; justify-content: center; gap: 14px; }
+#modes > button, .extra-views > summary {
+  color: #171717; background: transparent; border: 0; border-bottom: 2px solid transparent;
+  border-radius: 0; cursor: pointer; padding: 7px 10px;
+}
+#modes > button[aria-pressed=true] { border-bottom-color: #111; }
+#status { margin-top: 0; }
+.ink-palette { display: flex; flex-wrap: wrap; gap: 6px; }
+.ink-palette span {
+  display: grid; place-items: center; border-radius: 50%; min-width: 28px;
+  height: 28px; padding-inline: 4px; border: 1px solid #0004; font-size: 12px; font-weight: 650;
+}
+#about-dialog {
+  border: 0; border-radius: 14px; background: #292929; color: #fff;
+  width: min(380px, calc(100vw - 32px)); aspect-ratio: 1; max-height: calc(100dvh - 32px);
+  padding: 24px; text-align: center;
+}
+#about-dialog::backdrop { background: #0004; }
+.about-content { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 10px; }
+.about-content img { width: 76px; height: 76px; }
+.about-content h2 { font-size: clamp(18px, 4vw, 25px); margin: 0; }
+.about-content p { margin: 0; }
+.about-contact, .about-credit { font-size: 13px; color: #e5e5e5; }
+.about-contact a { color: inherit; text-underline-offset: 3px; }
+.about-close { position: absolute; top: 8px; right: 8px; background: transparent; color: #fff; border: 0; font-size: 25px; }
+.about-close:hover:not(:disabled) { background: #484848; }
+.atelier-credit { padding: 12px 22px; text-align: right; font-size: .85rem; color: #555; }
+@media (max-width: 680px) {
+  main { flex-direction: column; }
+  aside { width: 100%; }
+  .header-actions { margin-left: 0; }
+  .extra-actions { right: 0; }
+}
 </style></head>
 <body>
-<header><img class="atelier-mark" src="./icons/atelier-sans-contour.webp" width="60" height="60" alt=""><div><h1>Atelier de Coloriage</h1><small>Atelier de segmentation chromatique</small></div><div class="header-actions"><select id="projects" aria-label="Projets enregistrés"><option value="">Projets locaux</option></select><button id="new">Nouveau</button><button id="toggle">Réglages</button><a class="help-link" href="./aide.html" target="_blank" rel="noopener">Aide</a></div></header>
+<header>
+  <img class="atelier-mark" src="./icons/atelier-sans-contour.webp" width="54" height="54" alt="">
+  <h1>Atelier de coloriage</h1>
+  <div class="header-actions">
+    <details class="project-menu" id="projectMenu">
+      <summary class="top-button">Projet</summary>
+      <div class="project-actions">
+        <button type="button" data-project-action="image">Importer une image</button>
+        <button type="button" data-project-action="projectFile">Importer un projet</button>
+        <button type="button" data-project-action="saveProject">Enregistrer le projet</button>
+        <button type="button" id="printColoring">Imprimer le coloriage</button>
+      </div>
+    </details>
+    <a class="top-button" href="./aide.html" target="_blank" rel="noopener">Aide</a>
+    <button type="button" class="top-button" id="aboutOpen">À propos</button>
+  </div>
+</header>
+<dialog id="about-dialog" aria-labelledby="about-title">
+  <form method="dialog"><button class="about-close" aria-label="Fermer">×</button></form>
+  <div class="about-content">
+    <img src="./icons/atelier-sans-contour.webp" width="76" height="76" alt="">
+    <h2 id="about-title">Atelier de coloriage</h2>
+    <p>Version 1.0<br>Créé en 2026</p>
+    <p class="about-contact">Steeve Langevin<br><a href="mailto:slangprof@gmail.com">slangprof@gmail.com</a></p>
+    <p class="about-credit">Développé par Claude et ChatGPT</p>
+  </div>
+</dialog>
 <main>
-<aside id="settings">
-<details open><summary>Illustration</summary><div class="controls">
+
+<section class="workspace">
+<div id="status" role="status">Importez une illustration JPEG, PNG, WebP ou SVG pour commencer.</div>
+<div id="canvas" tabindex="0" aria-label="Zone de travail"></div>
+<div class="toolbar">
+  <div id="modes" role="group" aria-label="Aperçu">
+    <button data-view="original">Photo</button>
+    <button data-view="print">Dessin</button>
+    <button data-view="color">Modèle</button>
+    <details class="extra-views">
+      <summary>Autres vues</summary>
+      <div class="extra-actions">
+        <button data-view="prepared">Prétraité</button>
+        <button data-view="compare">Comparer</button>
+      </div>
+    </details>
+  </div>
+  <label>Zoom <input id="zoom" type="range" min="100" max="600" value="100"></label>
+</div>
+<div class="inspection">
+<section><h2>Section</h2><label class="check"><input id="multi" type="checkbox"> Sélection multiple</label><div id="selection">Sélectionnez une section dans la simulation ou la version imprimable.</div><div id="edit" hidden><label>Couleur attribuée<select id="assign"></select></label><label class="check"><input type="checkbox" id="replace"> Remplacer cette couleur partout</label><div class="pair"><button id="recolor">Appliquer</button><button id="moveLabel">Déplacer le caractère</button><label>Taille locale (pt)<input id="localFont" type="number" min=".5" max="30" step=".25"></label><button id="applyFont">Appliquer la taille</button><button id="merge">Fusionner la sélection</button><button id="split">Couper par une droite</button></div></div><div class="pair history"><button id="undo">Annuler</button><button id="redo">Rétablir</button></div></section>
+<section><h2>Validation</h2><div id="validation">En attente d’une segmentation.</div></section>
+</div>
+<section class="statistics"><div class="section-title"><h2>Couleurs utilisées</h2><button id="statsCSV">Exporter les statistiques CSV</button></div><div id="stats"></div></section>
+</section>
+<aside id="settings" aria-labelledby="toolbox-title">
+<h2 id="toolbox-title">Boîte à outils</h2>
+<details name="toolbox"><summary>Illustration</summary><div class="controls">
 <label id="drop">Déposer une image ou parcourir<input type="file" id="image" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
 <label>Rotation<select id="rotation"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
 <div class="pair"><label>Rogner à gauche (%)<input id="cropLeft" type="number" min="0" max="49" value="0"></label><label>Rogner à droite (%)<input id="cropRight" type="number" min="0" max="49" value="0"></label><label>Rogner en haut (%)<input id="cropTop" type="number" min="0" max="49" value="0"></label><label>Rogner en bas (%)<input id="cropBottom" type="number" min="0" max="49" value="0"></label></div>
 </div></details>
-<details><summary>Prétraitement</summary><div class="controls">
+<details name="toolbox"><summary>Prétraitement</summary><div class="controls">
 <label>Luminosité<input id="brightness" type="number" min="-100" max="100" value="0"></label>
 <label>Contraste<input id="contrast" type="number" min="-100" max="100" value="0"></label>
 <label>Saturation<input id="saturation" type="number" min="-100" max="100" value="0"></label>
@@ -24,7 +150,7 @@
 <label>Netteté (%)<input id="sharpness" type="number" min="0" max="100" value="0"></label>
 <label>Tolérance du filtre chromatique<input id="sensitivity" type="number" min="1" max="100" value="20"></label>
 <button id="prepare">Aperçu du prétraitement</button></div></details>
-<details open><summary>Segmentation et contours</summary><div class="controls">
+<details name="toolbox" open><summary>Segmentation et contours</summary><div class="controls">
 <label>Complexité<select id="preset"><option>Débutant</option><option>Intermédiaire</option><option selected>Avancé</option><option>Personnalisé</option></select></label>
 <div class="pair"><label>Couleurs<input type="number" id="colors" min="1" max="256" value="13" list="counts"></label><label>Fusion sous (px²)<input type="number" id="minArea" min="1" max="100000" value="40"></label></div>
 <datalist id="counts"><option value="10"><option value="15"><option value="20"><option value="26"><option value="30"><option value="40"><option value="50"></datalist>
@@ -38,7 +164,8 @@
 <label class="check"><input type="checkbox" id="showBands"> Surligner les bandes fines suspectes</label>
 <progress id="progress" max="100" value="0" hidden></progress>
 </div></details>
-<details><summary>Nuanciers de crayons</summary><div class="controls">
+<details name="toolbox"><summary>Nuanciers de crayons</summary><div class="controls">
+<div id="projectColors" class="ink-palette" aria-label="Couleurs du projet" hidden></div>
 <label>Attribution<select id="paletteMode"><option value="auto">Palette automatique</option><option value="pencils">Nuancier personnalisé</option></select></label>
 <label>Collection active<select id="collections"></select></label>
 <div class="pair"><input id="collectionName" aria-label="Nom de la nouvelle collection" placeholder="Nom de la collection"><button id="addCollection">Ajouter</button></div>
@@ -48,15 +175,17 @@
 <form id="pencilForm"><div class="pair"><input id="number" required placeholder="Numéro" aria-label="Numéro"><input id="pencilName" required placeholder="Nom" aria-label="Nom"><input id="brand" placeholder="Marque" aria-label="Marque"><input id="collectionLabel" placeholder="Collection" aria-label="Collection"><input type="color" id="hex" value="#66568a" aria-label="Couleur du crayon"><button>Enregistrer</button></div></form>
 <button id="applyPalette">Appliquer le nuancier</button>
 </div></details>
-<details><summary>Caractères et impression</summary><div class="controls">
+<details name="toolbox"><summary>Caractères et impression</summary><div class="controls">
 <label>Identification<select id="codeMode"><option value="letters">A à Z</option><option value="numbers">Chiffres</option><option value="extended">Lettres, puis AA, AB…</option><option value="custom">Codes personnalisés</option></select></label>
 <label id="customField" hidden>Codes séparés par une virgule<input id="codes"></label>
 <div class="pair"><label>Caractère (pt)<input id="font" type="number" min=".5" max="30" step=".25" value="5"></label><label>Minimum (pt)<input id="fontMin" type="number" min=".5" max="30" step=".25" value="2.5"></label><label>Texte<input id="textColor" type="color" value="#555555"></label><label>Opacité du texte<input id="textOpacity" type="number" min="0.01" max="1" step=".05" value="1"></label><label>Contour<input id="lineColor" type="color" value="#7a7a7a"></label><label>Opacité du contour<input id="lineOpacity" type="number" min="0.01" max="1" step=".05" value="1"></label><label>Trait (mm)<input id="lineWidth" type="number" min=".01" max="3" step=".01" value=".13"></label><label>Marge (po)<input id="margin" type="number" min="0" max="4" step=".05" value=".35"></label><label>Largeur (po)<input id="pageWidth" type="number" min="2" max="24" step=".1" value="9"></label><label>Hauteur (po)<input id="pageHeight" type="number" min="2" max="24" step=".1" value="12"></label></div>
 <label class="check"><input id="colorOutline" type="checkbox"> Contours dans la simulation</label>
 <label class="check"><input id="mono" type="checkbox"> Export monochrome</label>
 </div></details>
-<details><summary>Cases du nuancier imprimé</summary><div class="controls pair"><label>Par rangée<input id="columns" type="number" min="1" max="30" value="9"></label><label>Largeur (mm)<input id="swatchWidth" type="number" min="3" max="100" value="20"></label><label>Hauteur (mm)<input id="swatchHeight" type="number" min="2" max="30" value="7"></label><label>Arrondi (mm)<input id="radius" type="number" min="0" max="10" step=".1" value="1"></label><label>Espacement (mm)<input id="gap" type="number" min="0" max="10" step=".1" value="2"></label><label>Texte (pt)<input id="swatchFont" type="number" min="1" max="24" step=".1" value="7"></label><label>Contour du texte (pt)<input id="swatchStroke" type="number" min="0" max="2" step=".05" value=".2"></label></div></details>
-<details><summary>Projet et exportation</summary><div class="controls">
+<details name="toolbox"><summary>Cases du nuancier imprimé</summary><div class="controls pair"><label>Par rangée<input id="columns" type="number" min="1" max="30" value="9"></label><label>Largeur (mm)<input id="swatchWidth" type="number" min="3" max="100" value="20"></label><label>Hauteur (mm)<input id="swatchHeight" type="number" min="2" max="30" value="7"></label><label>Arrondi (mm)<input id="radius" type="number" min="0" max="10" step=".1" value="1"></label><label>Espacement (mm)<input id="gap" type="number" min="0" max="10" step=".1" value="2"></label><label>Texte (pt)<input id="swatchFont" type="number" min="1" max="24" step=".1" value="7"></label><label>Contour du texte (pt)<input id="swatchStroke" type="number" min="0" max="2" step=".05" value=".2"></label></div></details>
+<details name="toolbox"><summary>Projet et exportation</summary><div class="controls">
+<label>Projets locaux<select id="projects"><option value="">Projets locaux</option></select></label>
+<button id="new">Nouveau projet</button>
 <label>Nom du projet<input id="title" value="Sans titre"></label>
 <label class="file">Ouvrir un projet JSON<input type="file" id="projectFile" accept=".json"></label>
 <button id="saveProject">Exporter le projet JSON</button>
@@ -66,16 +195,6 @@
 <button id="pdf">Imprimer / enregistrer en PDF</button>
 </div></details>
 </aside>
-<section class="workspace">
-<div class="toolbar" role="group" aria-label="Aperçu"><div id="modes"><button data-view="original">Original</button><button data-view="prepared">Prétraité</button><button data-view="color">Simulation</button><button data-view="print">Imprimable</button><button data-view="compare">Comparer</button></div><label>Zoom <input id="zoom" type="range" min="100" max="600" value="100"></label></div>
-<div id="status" role="status">Importez une illustration JPEG, PNG, WebP ou SVG pour commencer.</div>
-<div id="canvas" tabindex="0" aria-label="Zone de travail"></div>
-<div class="inspection">
-<section><h2>Section</h2><label class="check"><input id="multi" type="checkbox"> Sélection multiple</label><div id="selection">Sélectionnez une section dans la simulation ou la version imprimable.</div><div id="edit" hidden><label>Couleur attribuée<select id="assign"></select></label><label class="check"><input type="checkbox" id="replace"> Remplacer cette couleur partout</label><div class="pair"><button id="recolor">Appliquer</button><button id="moveLabel">Déplacer le caractère</button><label>Taille locale (pt)<input id="localFont" type="number" min=".5" max="30" step=".25"></label><button id="applyFont">Appliquer la taille</button><button id="merge">Fusionner la sélection</button><button id="split">Couper par une droite</button></div></div><div class="pair history"><button id="undo">Annuler</button><button id="redo">Rétablir</button></div></section>
-<section><h2>Validation</h2><div id="validation">En attente d’une segmentation.</div></section>
-</div>
-<section class="statistics"><div class="section-title"><h2>Couleurs utilisées</h2><button id="statsCSV">Exporter les statistiques CSV</button></div><div id="stats"></div></section>
-</section>
 </main>
 <footer class="atelier-credit">Steeve Langevin</footer>
 <script type="module" src="./js/app.js"></script>
