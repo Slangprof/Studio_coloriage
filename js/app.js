@@ -562,8 +562,7 @@ action('statsCSV',()=>{
 action('svg',()=>{
   const {source,name}=exportSource();download(source,'image/svg+xml',name+'.svg');
 });
-action('png',async()=>{
-  const {s,source,name}=exportSource();
+async function savePNG({s,source,name}){
   const canvas=document.createElement('canvas');canvas.width=Math.round(s.pageWidth*300);canvas.height=Math.round(s.pageHeight*300);
   if(canvas.width*canvas.height>16777216) throw Error('Ce format dépasse la limite de sécurité du canevas à 300 ppp. Utilisez le SVG ou l’impression PDF.');
   const url=URL.createObjectURL(new Blob([source],{type:'image/svg+xml'}));
@@ -571,6 +570,18 @@ action('png',async()=>{
     const image=await loadImage(url);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
     download(await png300(canvas),'image/png',name+'.png');
   }finally{URL.revokeObjectURL(url);}
+}
+action('png',()=>savePNG(exportSource()));
+// Enregistre la vue affichée (Modèle, sinon Dessin) en image, sous le nom choisi.
+action('saveResult',async()=>{
+  $('projectMenu').open=false;
+  const result=exportSource(view==='color'?'color':'print');
+  const answer=prompt('Nom du fichier :',result.name.replace(/-color$/,'-modele').replace(/-print$/,'-dessin'));
+  if(answer===null) return;
+  const name=answer.trim().replace(/\.png$/i,'').replace(/[\\/:*?"<>|]/g,'-');
+  if(!name) throw Error('Donnez un nom au fichier.');
+  await savePNG({...result,name});
+  status('Image enregistrée : '+name+'.png');
 });
 function printProject(mode){
   const {s,source}=exportSource(mode);
