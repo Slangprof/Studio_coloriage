@@ -87,7 +87,7 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
 <body>
 <header>
   <img class="atelier-mark" src="./icons/atelier-sans-contour.webp" width="54" height="54" alt="">
-  <h1>Atelier de coloriage <span class="version">v1.16</span></h1>
+  <h1>Atelier de coloriage <span class="version">v1.17</span></h1>
   <div class="header-actions">
     <details class="project-menu" id="projectMenu">
       <summary class="top-button">Projet</summary>
@@ -108,7 +108,7 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
   <div class="about-content">
     <img src="./icons/atelier-sans-contour.webp" width="76" height="76" alt="">
     <h2 id="about-title">Atelier de coloriage</h2>
-    <p>Version 1.16<br>Créé en 2026</p>
+    <p>Version 1.17<br>Créé en 2026</p>
     <p class="about-contact">Steeve Langevin<br><a href="mailto:slangprof@gmail.com">slangprof@gmail.com</a></p>
     <p class="about-credit">Développé par Claude et ChatGPT</p>
   </div>
@@ -121,15 +121,10 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
 <div class="toolbar">
   <div id="modes" role="group" aria-label="Aperçu">
     <button data-view="original">Photo</button>
+    <button data-view="prepared">Prétraitée</button>
     <button data-view="print">Dessin</button>
     <button data-view="color">Modèle</button>
-    <details class="extra-views">
-      <summary>Autres vues</summary>
-      <div class="extra-actions">
-        <button data-view="prepared">Prétraité</button>
-        <button data-view="compare">Comparer</button>
-      </div>
-    </details>
+    <button data-view="compare">Comparées</button>
   </div>
   <label>Zoom <input id="zoom" type="range" min="100" max="600" value="100"></label>
 </div>

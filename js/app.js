@@ -224,7 +224,7 @@ function renderView(){
   sheet.style.width=$('zoom').value+'%';
   if(Number($('zoom').value)===100) sheet.style.maxWidth=view==='compare'?'1500px':'960px';
   const previews=view==='compare'?['original',...(preparedURL?['prepared']:[]),'color','print']:[view];
-  const names={original:'Photo',prepared:'Prétraité',color:'Modèle',print:'Dessin'};
+  const names={original:'Photo',prepared:'Prétraitée',color:'Modèle',print:'Dessin'};
   for(const mode of previews){
     const figure=document.createElement('figure');
     if(view==='compare'){
