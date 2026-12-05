@@ -80,6 +80,8 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
   .header-actions { margin-left: 0; }
   .extra-actions { right: 0; }
 }
+.sheet.fit { min-height: 0; }
+.sheet.fit img, .sheet.fit svg { width: auto; max-width: 100%; max-height: calc(75vh - 40px); margin-inline: auto; }
 </style></head>
 <body>
 <header>
@@ -130,7 +132,7 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
   <label>Zoom <input id="zoom" type="range" min="100" max="600" value="100"></label>
 </div>
 <div class="inspection">
-<section><h2>Section</h2><label class="check"><input id="multi" type="checkbox"> Sélection multiple</label><div id="selection">Sélectionnez une section dans la simulation ou la version imprimable.</div><div id="edit" hidden><label>Couleur attribuée<select id="assign"></select></label><label class="check"><input type="checkbox" id="replace"> Remplacer cette couleur partout</label><div class="pair"><button id="recolor">Appliquer</button><button id="moveLabel">Déplacer le caractère</button><label>Taille locale (pt)<input id="localFont" type="number" min=".5" max="30" step=".25"></label><button id="applyFont">Appliquer la taille</button><button id="merge">Fusionner la sélection</button><button id="split">Couper par une droite</button></div></div><div class="pair history"><button id="undo">Annuler</button><button id="redo">Rétablir</button></div></section>
+<section><h2>Section</h2><label class="check"><input id="multi" type="checkbox"> Sélection multiple</label><div id="selection">Sélectionnez une section dans le modèle ou le dessin.</div><div id="edit" hidden><label>Couleur attribuée<select id="assign"></select></label><label class="check"><input type="checkbox" id="replace"> Remplacer cette couleur partout</label><div class="pair"><button id="recolor">Appliquer</button><button id="moveLabel">Déplacer le caractère</button><label>Taille locale (pt)<input id="localFont" type="number" min=".5" max="30" step=".25"></label><button id="applyFont">Appliquer la taille</button><button id="merge">Fusionner la sélection</button><button id="split">Couper par une droite</button></div></div><div class="pair history"><button id="undo">Annuler</button><button id="redo">Rétablir</button></div></section>
 <section><h2>Validation</h2><div id="validation">En attente d’une segmentation.</div></section>
 </div>
 <section class="statistics"><div class="section-title"><h2>Couleurs utilisées</h2><button id="statsCSV">Exporter les statistiques CSV</button></div><div id="stats"></div></section>
@@ -179,7 +181,7 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
 <label>Identification<select id="codeMode"><option value="letters">A à Z</option><option value="numbers">Chiffres</option><option value="extended">Lettres, puis AA, AB…</option><option value="custom">Codes personnalisés</option></select></label>
 <label id="customField" hidden>Codes séparés par une virgule<input id="codes"></label>
 <div class="pair"><label>Caractère (pt)<input id="font" type="number" min=".5" max="30" step=".25" value="5"></label><label>Minimum (pt)<input id="fontMin" type="number" min=".5" max="30" step=".25" value="2.5"></label><label>Texte<input id="textColor" type="color" value="#555555"></label><label>Opacité du texte<input id="textOpacity" type="number" min="0.01" max="1" step=".05" value="1"></label><label>Contour<input id="lineColor" type="color" value="#7a7a7a"></label><label>Opacité du contour<input id="lineOpacity" type="number" min="0.01" max="1" step=".05" value="1"></label><label>Trait (mm)<input id="lineWidth" type="number" min=".01" max="3" step=".01" value=".13"></label><label>Marge (po)<input id="margin" type="number" min="0" max="4" step=".05" value=".35"></label><label>Largeur (po)<input id="pageWidth" type="number" min="2" max="24" step=".1" value="9"></label><label>Hauteur (po)<input id="pageHeight" type="number" min="2" max="24" step=".1" value="12"></label></div>
-<label class="check"><input id="colorOutline" type="checkbox"> Contours dans la simulation</label>
+<label class="check"><input id="colorOutline" type="checkbox"> Contours dans le modèle</label>
 <label class="check"><input id="mono" type="checkbox"> Export monochrome</label>
 </div></details>
 <details name="toolbox"><summary>Cases du nuancier imprimé</summary><div class="controls pair"><label>Par rangée<input id="columns" type="number" min="1" max="30" value="9"></label><label>Largeur (mm)<input id="swatchWidth" type="number" min="3" max="100" value="20"></label><label>Hauteur (mm)<input id="swatchHeight" type="number" min="2" max="30" value="7"></label><label>Arrondi (mm)<input id="radius" type="number" min="0" max="10" step=".1" value="1"></label><label>Espacement (mm)<input id="gap" type="number" min="0" max="10" step=".1" value="2"></label><label>Texte (pt)<input id="swatchFont" type="number" min="1" max="24" step=".1" value="7"></label><label>Contour du texte (pt)<input id="swatchStroke" type="number" min="0" max="2" step=".05" value=".2"></label></div></details>
@@ -189,7 +191,7 @@ button:hover:not(:disabled), #drop.drag { background: #eee; }
 <label>Nom du projet<input id="title" value="Sans titre"></label>
 <label class="file">Ouvrir un projet JSON<input type="file" id="projectFile" accept=".json"></label>
 <button id="saveProject">Exporter le projet JSON</button>
-<label>Version à exporter<select id="exportMode"><option value="print">Imprimable</option><option value="color">Simulation coloriée</option></select></label>
+<label>Version à exporter<select id="exportMode"><option value="print">Dessin à colorier</option><option value="color">Modèle colorié</option></select></label>
 <label class="check"><input id="draft" type="checkbox"> Brouillon : exporter même s’il manque des lettres (pour retouche)</label>
 <div class="pair"><button id="svg">SVG</button><button id="png">PNG 300 ppp</button></div>
 <button id="pdf">Imprimer / enregistrer en PDF</button>
