@@ -219,12 +219,11 @@ function visibleBands(){
 function renderView(){
   const root=$('canvas');
   const sheet=document.createElement('div');
-  // À 100 %, une vue seule tient en entier dans la zone d'aperçu.
-  sheet.className=Number($('zoom').value)===100&&view!=='compare'?'sheet fit':'sheet';
+  sheet.className='sheet';
   sheet.style.width=$('zoom').value+'%';
-  if(Number($('zoom').value)===100) sheet.style.maxWidth=view==='compare'?'1500px':'960px';
+  if(Number($('zoom').value)===100) sheet.style.maxWidth=view==='compare'?'1500px':'660px';
   const previews=view==='compare'?['original',...(preparedURL?['prepared']:[]),'color','print']:[view];
-  const names={original:'Photo',prepared:'Prétraité',color:'Modèle',print:'Dessin'};
+  const names={original:'Original',prepared:'Prétraité',color:'Simulation',print:'Imprimable'};
   for(const mode of previews){
     const figure=document.createElement('figure');
     if(view==='compare'){
@@ -242,7 +241,7 @@ function renderView(){
       message.className='empty';
       const heading=document.createElement('b');
       heading.textContent=project.original?'Aperçu indisponible':'Importer une illustration';
-      message.append(heading,mode==='prepared'?'Lancez l’aperçu du prétraitement.':project.original?'Lancez la segmentation dans la Boîte à outils.':'Vos fichiers sont traités dans ce navigateur.');
+      message.append(heading,mode==='prepared'?'Lancez l’aperçu du prétraitement.':project.original?'Lancez la segmentation dans le panneau de gauche.':'Vos fichiers sont traités dans ce navigateur.');
       figure.append(message);
     }
     sheet.append(figure);
@@ -263,7 +262,7 @@ function selectSection(id,add=false){
 function renderInspection(){
   const region=project.model?.sections.find(r=>r.id===selected.at(-1));
   $('edit').hidden=!region;
-  $('selection').textContent='Sélectionnez une section dans le modèle ou le dessin.';
+  $('selection').textContent='Sélectionnez une section dans la simulation ou la version imprimable.';
   if(region){
     const row=report.byKey.get(region.attributed);
     const delta=row?Math.sqrt(distance(lab(rgb(region.original)),lab(rgb(row.hex)))):0;
@@ -310,18 +309,6 @@ function renderStats(){
 function refresh(recheck=true){
   if(recheck) report=project.model?check(project.model,settings(),measure):null;
   renderView();renderInspection();renderStats();
-  const colors=$('projectColors');
-  colors.replaceChildren(...(report?.palette ?? []).map(({code,hex})=>{
-    const chip=document.createElement('span');
-    chip.textContent=code;
-    chip.title=hex;
-    chip.style.backgroundColor=hex;
-    const [red,green,blue]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
-      .map(channel=>channel<=0.04045?channel/12.92:((channel+0.055)/1.055)**2.4);
-    chip.style.color=0.2126*red+0.7152*green+0.0722*blue>0.179?'#000':'#fff';
-    return chip;
-  }));
-  colors.hidden=!colors.childElementCount;
 }
 function current(){return collections.find(c=>c.id===active)??collections[0];}
 function renderCollections(){
@@ -402,9 +389,9 @@ function restore(from,to){
   selected=[];
   refresh();scheduleSave();
 }
-function exportSource(mode = settings().exportMode){
+function exportSource(){
   if(!project.model) throw Error('Segmentez une illustration avant l’exportation.');
-  const s=settings();
+  const s=settings(), mode=s.exportMode;
   const draft=document.getElementById('draft')?.checked;
   const issues=(mode==='color'||draft)?report.errors.filter(e=>!e.message.startsWith('Caractère hors section')):report.errors;
   if(issues.length) throw Error('Exportation bloquée · '+issues.length+' erreur(s). Consultez la validation.');
@@ -419,27 +406,8 @@ for(const event of ['dragover','dragleave','drop']) action('drop',e=>{
 action('run',()=>start());
 action('prepare',()=>start(true));
 action('cancel',()=>{stop();status('Traitement interrompu.');});
-action('aboutOpen',()=>$('about-dialog').showModal());
-action('projectMenu',event=>{
-  const target=event.target.closest('[data-project-action]');
-  if(!target) return;
-  $(target.dataset.projectAction).click();
-  $('projectMenu').open=false;
-});
-document.addEventListener('click',event=>{
-  for(const menu of document.querySelectorAll('.project-menu[open], .extra-views[open]')){
-    if(!menu.contains(event.target)) menu.open=false;
-  }
-});
-document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape') return;
-  const menu=document.querySelector('.project-menu[open], .extra-views[open]');
-  if(menu){
-    menu.open=false;
-    menu.querySelector('summary').focus();
-  }
-});
-action('modes',e=>{if(e.target.dataset.view){view=e.target.dataset.view;renderView();e.target.closest('details')?.removeAttribute('open');}},'click');
+action('toggle',()=>{$('settings').hidden=!$('settings').hidden;});
+action('modes',e=>{if(e.target.dataset.view){view=e.target.dataset.view;renderView();}},'click');
 action('showBands',()=>{
   const bands=visibleBands();
   if(bands){
@@ -572,21 +540,15 @@ action('png',async()=>{
     download(await png300(canvas),'image/png',name+'.png');
   }finally{URL.revokeObjectURL(url);}
 });
-function printProject(mode){
-  const {s,source}=exportSource(mode);
+action('pdf',()=>{
+  const {s,source}=exportSource();
   const tab=window.open('','_blank');
   if(!tab) throw Error('Autorisez les fenêtres surgissantes pour ouvrir l’aperçu d’impression.');
   tab.opener=null;
   tab.document.write('<!doctype html><html lang="fr"><title>Aperçu d’impression</title><style>@page{size:'+s.pageWidth+'in '+s.pageHeight+'in;margin:0}body{margin:0}svg{display:block;print-color-adjust:exact;-webkit-print-color-adjust:exact}</style>'+source);
   tab.document.close();tab.focus();tab.print();
   status('Dans le dialogue d’impression, vérifiez le format du papier et choisissez une échelle de 100 %.');
-}
-action('pdf',()=>printProject());
-action('printColoring',()=>{
-  $('projectMenu').open=false;
-  printProject('print');
 });
-
 action('saveProject',()=>{
   if(!project.original) throw Error('Importez une illustration avant d’exporter le projet.');
   download(JSON.stringify({version:1,...project,settings:settings()}),'application/json','coloriage-projet.json');
