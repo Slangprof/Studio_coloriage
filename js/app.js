@@ -439,7 +439,9 @@ document.addEventListener('keydown',event=>{
     menu.querySelector('summary').focus();
   }
 });
-action('modes',e=>{if(e.target.dataset.view){view=e.target.dataset.view;renderView();e.target.closest('details')?.removeAttribute('open');}},'click');
+action('modes',e=>{if(e.target.dataset.view){view=e.target.dataset.view;renderView();
+  // L'aperçu prétraité se calcule dès qu'on ouvre sa vue.
+  if(view==='prepared'&&!preparedURL&&bitmap&&!worker) start(true);}},'click');
 action('showBands',()=>{
   const bands=visibleBands();
   if(bands){
